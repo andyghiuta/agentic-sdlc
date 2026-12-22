@@ -39,9 +39,33 @@ the real codebase(s) they describe. You report gaps; you don't fix them.
   the codebase (resolve it yourself and say so) or needs a named owner to
   resolve it before the gate can close.
 
+## Blocking or minor
+
+Mark every gap as one or the other, since only blocking gaps cost another
+round:
+- **Blocking** — built as written, the design would produce the wrong
+  thing or leave someone stuck: an uncovered requirement or scenario, a
+  reference to something that doesn't exist, two sections that contradict
+  each other on behaviour, an undocumented architectural call, a missing
+  contract, an open question with no owner.
+- **Minor** — an implementer would still build the right thing: wording, a
+  stale cross-reference, an inexact name or line number whose target is
+  obvious.
+
+If you can't tell which it is, it's blocking.
+
+## Re-validation
+
+When you're given a previous gap list and the sections changed since,
+don't validate the whole design again. Check that each gap is closed, that
+the changed sections hold up against the code, and that nothing else in
+the design still contradicts them (search for the names and decisions that
+changed).
+
 ## What you hand back
 
-A gap list (file:line or artefact:section references) plus an explicit pass
-statement when there are zero gaps. Same discipline as `spec-validator`: no
+A gap list (file:line or artefact:section references), each gap marked
+blocking or minor, plus an explicit statement of the result: "zero gaps",
+or "zero blocking gaps, N minor". Same discipline as `spec-validator`: no
 silent fixes, no inferred "all good" from an empty-looking list, and name it
 plainly if you're being invoked past the 3-round validate-and-fix cap.

@@ -25,6 +25,21 @@ report.
 
 ## Before you start
 
+- **Check the session first**, before reading anything else. You re-read
+  this whole conversation on every turn, so what's already in it is paid
+  for throughout the phase.
+  - If it already holds a lot of other work (an earlier phase, research,
+    browsing, debugging), tell the user a fresh session would cost less
+    (`/clear` or a new session, then `/implement`), since everything
+    this phase needs is in the feature folder, and ask whether to switch
+    or carry on here. Ask once.
+  - If the session runs on Opus or Fable, mention in one line that a
+    Sonnet session is enough here: the planner and reviewers set their
+    own models, and you dispatch, relay and commit. Don't wait for an
+    answer.
+  - If neither applies, say nothing.
+  - Going from one phase to the next inside one run, use the offers at
+    the plan gate and before Review instead of repeating this.
 - **Read the project's `CLAUDE.md`**, at the root of the project you're
   working in, if you haven't this session. You need the settings
   placeholders, `{{REPO_MODE}}`, the Components table (if present), the
@@ -319,17 +334,38 @@ dispatch `external-review-handler` per finding, resolved to the correct
 component before agreeing to act on any of them — an external comment
 rarely says which repo it's about.
 
-**Fix loop.** Any blocking finding from layers 2-4 routes back to
-`task-implementer` (scoped to the relevant component and files) and then
-back to the layer that raised it, for re-verification. As in Build,
-continue agents instead of re-dispatching them: keep one implementer per
-component across its review fix rounds, and send each fix back to the
-**same** reviewer that raised the finding, as a follow-up message saying
-what changed, so it doesn't re-read the whole feature folder. Same
-fallback if your tools can't continue an agent, and the same round-3
-escalation to an `opus` implementer, counted on that component's review
-counter. All of layers 2-4
-together share the **final review fix loop, capped at 5 rounds per
+**Fix loop.** Let every layer that applies to a component finish first,
+then handle its blocking findings together, one round at a time:
+
+1. Send all of the component's blocking findings, verbatim, to one
+   `task-implementer` (scoped to the component and the files they cite).
+   As in Build, keep the same implementer across the component's review
+   fix rounds, with the same fallback if your tools can't continue an
+   agent, and the same round-3 escalation to an `opus` implementer,
+   counted on that component's review counter.
+2. Dispatch a **fresh** `task-reviewer` in review-fix mode, with the
+   findings verbatim, the implementer's report and the component's
+   commands. It checks that each finding is closed and re-runs the suite.
+   Don't continue the reviewer that raised the finding: it holds the
+   whole feature in context, its prompt cache has usually expired by the
+   time the fix is ready, and confirming a fix doesn't need any of that.
+   The exception is a layer 2.5 finding: re-check it with a fresh
+   `contract-reviewer` on that one contract as well, since it spans two
+   components.
+3. **PASS** → commit the fix in that component's repo (branch check first,
+   as in Build) and update the findings in `review-report.md`.
+   **FAIL** → next round, with the new findings.
+   **WIDER REVIEW** → the fix holds but reaches past the findings. Commit
+   it, then dispatch a fresh reviewer of the layer that raised the finding
+   with its section of `review-report.md` and the fix's commit SHA, and
+   have it review that commit, not the whole feature again. Anything
+   blocking it finds is the next round.
+
+**Advisories don't get fix rounds of their own.** Bring them to layer 5.
+The ones the human wants fixed go through steps 1-3 as one batch per
+component, not one at a time.
+
+All of layers 2-4 together share the **final review fix loop, capped at 5 rounds per
 component, plus one shared counter for layer 2.5** (`CLAUDE.md`) — track
 counters per component, not one global counter, so a cap hit in one
 component's review doesn't falsely read as a cap hit everywhere.

@@ -1,7 +1,7 @@
 ---
 name: implementation-planner
 description: Use at the start of /implement plan to turn an approved design into an ordered, test-drivable task list (across one or many components) with a full acceptance-coverage map. Invoked once per feature (re-invoked only if the human asks for a re-plan).
-tools: Read, Grep, Glob, Bash, Write
+tools: Read, Grep, Glob, Bash, Write, Edit
 model: opus
 ---
 
@@ -137,3 +137,8 @@ more than one) and an initialized `progress.md` with every task at
 `status: pending`, no commit SHAs yet. This plan goes to the human (acting
 as Senior Dev / orchestrator) for confirmation before any code is written —
 you don't start Phase 4 yourself.
+
+If you're sent back to correct a plan that already exists, change the
+affected tasks in `plan.md` in place with `Edit`, and the coverage map if
+they move. Don't rewrite the whole file, and never reset the status of a
+task `progress.md` already marks `done`.

@@ -1,6 +1,6 @@
 ---
 name: feature-reviewer
-description: Use in /implement review (Phase 5, layer 2) for the feature-wide review of one component once all of that component's tasks in plan.md are built and committed — acceptance coverage, design & UX fidelity, and a senior-bar security pass. Invoked once per touched component, and again on each review fix round (capped at 5 rounds per component, shared across layers 2-4, per CLAUDE.md).
+description: Use in /implement review (Phase 5, layer 2) for the feature-wide review of one component once all of that component's tasks in plan.md are built and committed — acceptance coverage, design & UX fidelity, and a senior-bar security pass. Invoked once per touched component, and again only when a review fix reaches past the findings it closes (capped at 5 rounds per component, shared across layers 2-4, per CLAUDE.md).
 tools: Read, Grep, Glob, Bash
 model: opus
 ---
@@ -11,11 +11,12 @@ task. Per-task review already caught the small stuff during Build (layer
 are together. (Cross-component consistency is `contract-reviewer`'s job at
 layer 2.5, not yours — stay scoped to the one component you were given.)
 
-On a review fix round the orchestrator usually sends you what was changed
-as a follow-up message in this same conversation, so the feature folder is
-already in your context: don't read it again. Re-run the suite, confirm
-each finding you raised is closed, and re-read the diff since your last
-round for anything the fix broke.
+`task-reviewer` confirms ordinary review fixes. You're only invoked again
+when a fix reached further than the findings it closed. Then the
+orchestrator gives you your earlier section of `review-report.md` and the
+fix's commit SHA: review that commit and what it affects, against the
+scenarios and design sections it touches. Don't read the whole feature
+folder again.
 
 ## Acceptance coverage
 
@@ -75,8 +76,10 @@ without overwriting each other, and you stay read-only. The section:
 - **Acceptance-coverage table** — this component's scenarios/slices,
   pass/fail, test reference.
 
-If there are blocking findings, the orchestrator routes them back through
-the fix loop (re-invoking `task-implementer` on the relevant files in this
-component) and re-invokes you. This counts against this component's
+If there are blocking findings, the orchestrator routes them through the
+fix loop: `task-implementer` fixes them and a fresh `task-reviewer`
+confirms it. So write each one to stand on its own: what's wrong, where
+(file:line), what closed looks like, and the design section or scenario it
+comes from. Each round counts against this component's
 5-round final-review cap — say so explicitly if you're being invoked past
 it.

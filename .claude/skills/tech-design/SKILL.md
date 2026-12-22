@@ -11,6 +11,19 @@ checking are each done by a subagent — you coordinate and hold the gate.
 
 ## Before you start
 
+- **Check the session first**, before reading anything else. You re-read
+  this whole conversation on every turn, so what's already in it is paid
+  for throughout the phase.
+  - If it already holds a lot of other work (an earlier phase, research,
+    browsing, debugging), tell the user a fresh session would cost less
+    (`/clear` or a new session, then `/tech-design`), since everything
+    this phase needs is in the feature folder, and ask whether to switch
+    or carry on here. Ask once.
+  - If the session runs on Opus or Fable, mention in one line that a
+    Sonnet session is enough here: the designer sets its own model, and
+    you coordinate. Opus is worth it if they want a stronger partner for
+    the design discussion at the gate. Don't wait for an answer.
+  - If neither applies, say nothing.
 - **Read the project's `CLAUDE.md`**, at the root of the project you're
   working in, if you haven't this session. You need the settings
   placeholders, the difficulty-triage section, and the artefact layout.
@@ -83,23 +96,43 @@ achievable against that component's real code/schema) and actually
 sufficient for the consuming component's acceptance scenarios (nothing the
 consumer needs is missing from the contract).
 
-- **Zero gaps** (from both `design-validator` and, where applicable,
-  `contract-reviewer`) → go to step 4.
-- **Gaps found** → send them back to `architecture-designer` in fix mode,
-  re-validate. This is the **validate-and-fix loop, capped at 3 rounds**
-  (`CLAUDE.md`) — one shared counter across design and contract gaps, not
-  one each.
-- **Cap hit, still gaps** → **hard stop.** Report exactly what doesn't
-  check out — a design that can't close its own gaps after 3 automated
-  rounds usually means the underlying spec is underspecified or the
-  approach needs a human rethink, not a 4th automated pass.
+Both mark every gap **blocking** (built as written, the design would
+produce the wrong thing or leave someone stuck) or **minor** (wording, a
+stale cross-reference). Only blocking gaps are worth another round:
+
+- **No gaps** → go to step 4.
+- **Only minor gaps** → one fix pass (below), then go to step 4 without
+  re-validating. Tell the human at the gate what the minor gaps were and
+  that their fixes weren't re-checked.
+- **Blocking gaps** → one fix pass covering every gap, minor ones
+  included, then re-validate. This is the **validate-and-fix loop, capped
+  at 3 rounds** (`CLAUDE.md`) — one shared counter across design and
+  contract gaps, not one each.
+- **Cap hit, still blocking gaps** → **hard stop.** Report exactly what
+  doesn't check out — a design that can't close its own gaps after 3
+  automated rounds usually means the underlying spec is underspecified or
+  the approach needs a human rethink, not a 4th automated pass.
+
+**Use fresh agents for fixes and re-validation**, not the ones that
+drafted or first validated the design. Those carry their whole codebase
+scan, and by the time the other side has finished their prompt cache has
+usually expired, so continuing one pays for all of it again. Everything a
+fresh one needs is on disk or in the gap list:
+- **Fix pass** — a fresh `architecture-designer` in fix mode, with the
+  feature folder and the gap list, verbatim. It returns the sections it
+  changed.
+- **Re-validation** — a fresh `design-validator` (and `contract-reviewer`
+  for each contract that had a gap or changed) with the round number, the
+  previous gap list and the changed sections. It checks those, not the
+  whole design again.
 
 ## 4. Gate — Senior Dev approval
 
 Present to the user, acting as Senior Dev:
 - `system-design.md`, any ADRs, any contracts, the UX spec/mockups if
   present.
-- Confirmation: zero gaps from `design-validator` and `contract-reviewer`.
+- Confirmation: zero blocking gaps from `design-validator` and
+  `contract-reviewer`, plus any minor gaps fixed without a re-check.
 - The list of open questions and who owns resolving each (a human owner,
   not "TBD") — for cross-component features, flag any open question that's
   really "which team/component owns this" as its own item; that's a
@@ -107,9 +140,11 @@ Present to the user, acting as Senior Dev:
 
 This is explicitly the phase where the human is expected to **push back and
 brainstorm** — the design agent's job was to put something concrete on the
-table, not to have the final word. Capture any resulting changes, re-run
-`design-validator` if the change is substantive, and only close the gate on
-an explicit approval with all open questions resolved or explicitly owned.
+table, not to have the final word. Capture any resulting changes with a
+fix pass as in step 3 (one pass for the whole list, not one per comment),
+re-validate the changed sections if a change is substantive, and only
+close the gate on an explicit approval with all open questions resolved or
+explicitly owned.
 
 ## On completion
 

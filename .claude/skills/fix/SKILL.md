@@ -22,6 +22,18 @@ test logs yourself; the agents' reports are your evidence.
 
 ## Before you start
 
+- **Check the session first**, before reading anything else. You re-read
+  this whole conversation on every turn, so what's already in it is paid
+  for throughout the phase.
+  - If it already holds a lot of other work (an earlier phase, research,
+    browsing, debugging), tell the user a fresh session would cost less
+    (`/clear` or a new session, then `/fix`), offer to save what this
+    conversation established as a short request they can paste in, and
+    ask whether to switch or carry on here. Ask once.
+  - If the session runs on Opus or Fable, mention in one line that a
+    Sonnet session is enough here: the investigator sets its own model,
+    and you coordinate. Don't wait for an answer.
+  - If neither applies, say nothing.
 - **Read the project's `CLAUDE.md`**, at the root of the project you're
   working in, if you haven't this session. You need the settings
   placeholders, `{{REPO_MODE}}`, the Components table (if present), the

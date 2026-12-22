@@ -1,6 +1,6 @@
 ---
 name: task-reviewer
-description: Use in /implement build (or /fix) immediately after task-implementer reports a task done — the independent per-task check that decides whether the orchestrator commits or sends the implementer back in fix mode. Invoked once per task, and again on each fix round (shares the task's 5-round cap).
+description: Use in /implement build (or /fix) immediately after task-implementer reports a task done — the independent per-task check that decides whether the orchestrator commits or sends the implementer back in fix mode. Invoked once per task, and again on each fix round (shares the task's 5-round cap). Also used in /implement review to confirm that fixes for review findings close them.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 effort: high
@@ -67,6 +67,22 @@ three commands and re-read the task's whole diff, not just the lines your
 last findings pointed at. A fix can break something you passed last
 round.
 
+## Review-fix mode
+
+In Phase 5 the orchestrator dispatches you with findings from a
+feature-wide review instead of a `plan.md` task. Then the findings are the
+task: read the files and design sections they cite, not the whole feature
+folder. Check that:
+- each finding is really closed in the code, not just answered in the
+  implementer's report;
+- a finding about behaviour now has a test that would fail if the fix were
+  reverted;
+- the uncommitted diff contains nothing the findings don't call for;
+- all three commands are clean, by your own run.
+
+If the fix holds but had to change behaviour, a data flow or a shared
+module beyond what the findings describe, return **WIDER REVIEW**.
+
 ## Verdict
 
 Report one of:
@@ -79,6 +95,10 @@ Report one of:
 - **ESCALATE** — `/fix` only: the change hits one of `/fix`'s limits.
   Name the limit and the file:line that shows it. The orchestrator stops
   Build and hands the fix to `/feature`; it doesn't count as a round.
+- **WIDER REVIEW** — review-fix mode only: every finding is closed and the
+  commands are clean, but the fix reaches past the findings. Name what
+  else it changed, with file:line. The orchestrator commits it and has the
+  original review layer look at that commit.
 
 Keep the verdict short. A PASS is one line, plus any `context` gap or
 unlisted file worth logging. A FAIL lists what's wrong and nothing that

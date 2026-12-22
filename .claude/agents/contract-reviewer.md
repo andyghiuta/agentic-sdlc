@@ -35,9 +35,14 @@ Check:
   contract that removes or renames a field used elsewhere but calls itself
   "additive" is a gap with real rollout consequences.
 
-Report gaps back to `architecture-designer` territory (the orchestrator
-routes the fix); re-check on the next validate-and-fix round, same 3-round
-cap as `design-validator`, shared with it, not a separate counter.
+Mark each gap **blocking** (one side couldn't be built correctly from the
+contract as written) or **minor** (wording that leaves the shape clear);
+if you can't tell, it's blocking. All three checks above are blocking when
+they fail. Report gaps back to `architecture-designer` territory (the
+orchestrator routes the fix). Only blocking gaps lead to another
+validate-and-fix round, under the same 3-round cap as `design-validator`,
+shared with it, not a separate counter. On that round, check the previous
+gaps and what changed, not the whole contract again.
 
 ## At review time (`/implement review`, layer 2.5)
 

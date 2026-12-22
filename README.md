@@ -356,9 +356,12 @@ Your own session's model is still your choice, and during `/implement` it
 runs the orchestrator, which can be the largest single share of a
 feature's usage, even in a session that only runs `/implement build`:
 every turn re-reads its whole conversation, and the conversation grows
-with each task. The biggest lever is a Sonnet session for
-`/implement build`, whose orchestration is mechanical (dispatch, relay,
-commit); keep Opus for the gates if you like. For a long Build, stop and
+with each task. The biggest lever is a Sonnet session for every phase:
+the orchestrator dispatches, relays and commits, while the agents doing
+the hard thinking keep their own model. Use Opus where you want a stronger
+partner for a gate discussion, most likely `/tech-design`. Each command
+checks this when it starts, and also offers a fresh session if the
+conversation is already long. For a long Build, stop and
 resume it in a fresh session now and then (`/clear`, then
 `/implement build`); `progress.md` picks it up exactly where it stopped.
 The same goes for starting each phase in its own session, since every
@@ -366,6 +369,15 @@ phase reads what it needs from the feature folder. The orchestrator also
 batches its per-task bookkeeping into as few turns as it can, and agents
 keep their reports short and don't read test logs whole, for the same
 reason.
+
+A subagent's prompt cache lasts five minutes by default, so one that waits
+longer than that, for you or for another agent, has its whole context
+billed again when it's continued. That's why design fixes, re-validation
+and the check on a review fix go to fresh agents with a short brief, and
+why `requirements-interviewer`, which waits for your answers, sets
+`experimental.cacheTtl: 1h` (Claude Code 2.1.248 or later; older versions
+ignore it). Don't set that on every agent: an hour-long cache costs more
+to write, and most agents finish without waiting.
 
 Then work through [Phase 6's checklist](docs/PHASE-6-CHECKLIST.md) by hand:
 decide rollout order across components, merge, deploy/release each one

@@ -346,7 +346,7 @@ component's status alongside whatever else is still proceeding.
 
 | Loop | Cap | Where |
 |---|---|---|
-| validate-and-fix | ≤ 3 rounds | `/feature` (`validate-spec`), `/tech-design` (`validate-design`, including contract validation) |
+| validate-and-fix | ≤ 3 rounds | `/feature` (`validate-spec`), `/tech-design` (`validate-design`, including contract validation; only blocking gaps take another round) |
 | investigation | ≤ 2 rounds | `/fix` (`fix-investigator` can't reproduce the bug; the human adds detail once) |
 | per-task fix loop | ≤ 5 rounds | `/implement build` and `/fix`, one counter per task |
 | final review fix loop | ≤ 5 rounds | `/implement review`, one counter per component, plus one shared counter for the cross-component integration check |

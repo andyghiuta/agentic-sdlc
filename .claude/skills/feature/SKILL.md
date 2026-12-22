@@ -13,6 +13,18 @@ rather than self-reported.
 
 ## Before you start
 
+- **Check the session first**, before reading anything else. You re-read
+  this whole conversation on every turn, so what's already in it is paid
+  for throughout the phase.
+  - If it already holds a lot of other work (an earlier phase, research,
+    browsing, debugging), tell the user a fresh session would cost less
+    (`/clear` or a new session, then `/feature`), offer to save what
+    this conversation established as a short request they can paste in,
+    and ask whether to switch or carry on here. Ask once.
+  - If the session runs on Opus or Fable, mention in one line that a
+    Sonnet session is enough here: the interviewer sets its own model,
+    and you relay. Don't wait for an answer.
+  - If neither applies, say nothing.
 - **Read the project's `CLAUDE.md`**, at the root of the project you're
   working in, if you haven't this session. You need `{{DOCS_ROOT}}`,
   `{{REPO_MODE}}`, the Components table (if present), and the loop-cap
@@ -77,11 +89,13 @@ rounds, with you as the go-between:
    touched components and their locations from step 0.5. It scans each
    touched component's codebase, then ends its turn with either a
    **QUESTION** or **DONE**.
-2. On **QUESTION**, put it to the user word for word — don't paraphrase
-   away detail. When it offers a few clear options, a multiple-choice
-   prompt is fine; otherwise ask in plain text.
-3. Continue the same interviewer with the user's answer, verbatim (send it
-   to the running agent if your tools allow that; otherwise dispatch a
+2. On **QUESTION**, put the round (one to four questions) to the user in
+   one go, word for word — don't paraphrase away detail. When the
+   questions offer a few clear options, one multiple-choice prompt
+   holding all of them is fine; otherwise ask in plain text.
+3. Once the whole round is answered, continue the same interviewer with
+   the answers, verbatim, in one message (send it to the running agent if
+   your tools allow that; otherwise dispatch a
    fresh one with the folder path, which works because it keeps
    everything on disk). Repeat from step 2.
 4. On **DONE**, move on.

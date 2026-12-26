@@ -161,8 +161,8 @@ Add a **Progress** table to `fix.md`:
    `done-when` condition is the reproduction test: its RED must fail for
    the reason in the Root cause, which is the proof the test pins the
    real bug.
-3. Dispatch a fresh `task-reviewer` with the same scope, task id, source
-   and commands.
+3. Mark it `built` and dispatch a fresh `task-reviewer` with the same scope,
+   task id, source and commands.
 4. **PASS** → commit (branch check, `git add` of the task's files, commit
    with the fix slug and task id in the message, SHA lookup, in one
    chained command), record the SHA and `done`.
@@ -211,8 +211,8 @@ If `fix.md` exists, go by its `Status`:
 - `awaiting gate 2` → step 5.
 
 Before trusting a `done` task, check its commit SHA is still in the
-branch history, and treat an `in-progress` task as not yet reviewed, as
-in `/implement`. If the `Worktree` line records a path, check it still
+branch history. Treat `built` and `in-progress` tasks as `/implement` does:
+a `built` one goes to review, an `in-progress` one back to the implementer. If the `Worktree` line records a path, check it still
 exists and is on the recorded branch (`git -C <path> branch
 --show-current`); if it's gone, stop and ask the user rather than
 recreating it on top of commits that may only exist there.

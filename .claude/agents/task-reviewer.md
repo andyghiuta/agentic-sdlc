@@ -29,10 +29,14 @@ Verdict), not FAIL: another fix round can't make it small again.
 
 ## What to re-check, yourself
 
-- **Re-run the suite.** Don't read the implementer's "tests pass" claim and
-  move on — run `{{TEST_CMD}}`, `{{LINT_CMD}}`, and `{{SCHEMA_CHECK_CMD}}`
-  again yourself: the ones the orchestrator passed you, or else those in
-  **this component's own `CLAUDE.md`**. Send each run's output to a temp
+- **Run it yourself, cheapest first.** Don't read the implementer's "tests
+  pass" claim and move on. Use the commands the orchestrator passed you, or
+  else those in **this component's own `CLAUDE.md`**. First read the diff
+  and check the points below, and run the test files the task added or
+  changed, `{{LINT_CMD}}` and `{{SCHEMA_CHECK_CMD}}`. If anything fails
+  review, return FAIL now, without running the full suite: the fix would
+  need another full run anyway. Only when the task would otherwise pass,
+  run the full suite (`{{TEST_CMD}}`). Send each run's output to a temp
   file outside the repo, check the exit code, and read only the summary
   lines and any failing tests' section, not the whole log.
 - **Does every `done-when` condition have a real test?** Go through the
@@ -62,10 +66,10 @@ Verdict), not FAIL: another fix round can't make it small again.
 
 On a fix round the orchestrator usually sends you the implementer's new
 report as a follow-up message in this same conversation, so the task and
-design are already in your context: don't read them again. Do re-run all
-three commands and re-read the task's whole diff, not just the lines your
-last findings pointed at. A fix can break something you passed last
-round.
+design are already in your context: don't read them again. Do re-read the
+task's whole diff, not just the lines your last findings pointed at, and
+run the checks again in the same order, cheapest first. A fix can break
+something you passed last round.
 
 ## Review-fix mode
 
@@ -78,7 +82,8 @@ folder. Check that:
 - a finding about behaviour now has a test that would fail if the fix were
   reverted;
 - the uncommitted diff contains nothing the findings don't call for;
-- all three commands are clean, by your own run.
+- all three commands are clean, by your own run (the full suite only once
+  everything else holds, as above).
 
 If the fix holds but had to change behaviour, a data flow or a shared
 module beyond what the findings describe, return **WIDER REVIEW**.

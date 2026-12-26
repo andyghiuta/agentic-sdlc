@@ -165,7 +165,8 @@ Worktree: no | yes — <component>: <path> (branch <name>), ...
 v1 format.) `Worktree` starts as `no` or `yes`; Build fills in each
 component's path and branch once it creates them (for `single-repo`
 and `monorepo`, one entry named after the repo). Status values:
-`pending`, `in-progress`, `done`, `BLOCKED`.
+`pending`, `in-progress` (with the implementer), `built` (the implementer
+reported done; in review), `done`, `BLOCKED`.
 Update this file after every task transition, not just at the end of Build
 — it's the resume mechanism and the human's live view into where the
 feature stands, across however many repos it touches.
@@ -217,13 +218,17 @@ For each task:
    plan calls for one, to leave the trailing integration task that swaps a
    mock for the real dependency once it's available rather than wiring
    straight to a dependency that may not exist yet.
-5. Dispatch a fresh `task-reviewer` (independent context, same component
-   scope, same task id, `context` and commands) against the result. It re-runs
-   everything itself and returns PASS or FAIL with specifics.
+5. Mark the task `built` in `progress.md` (in the same message as the
+   dispatch) and dispatch a fresh `task-reviewer` (independent context, same
+   component scope, same task id, `context` and commands) against the result.
+   It checks everything itself and returns PASS or FAIL with specifics; it
+   runs the full suite only when the task would otherwise pass.
 6. **PASS** → commit (one commit per task, in the task's own component
    repo, message referencing the task id), record the commit SHA and
    `status: done` in `progress.md`, move to the next task.
-   **FAIL** → increment the task's round counter and send the reviewer's
+   **FAIL** → increment the task's round counter, set it back to
+   `in-progress` (`built` again when the fix is reported) and send the
+   reviewer's
    findings, verbatim, to the **same** `task-implementer` as a follow-up
    message (SendMessage, or however your tools continue a running agent).
    It still has the task and design in context, so it doesn't re-read
@@ -276,9 +281,12 @@ already has tasks marked `done`, verify each recorded commit SHA is still
 present in its component's branch history (`git log` / `git show`, run
 inside that component's repo) before trusting it — don't just trust the
 file if a branch has been rebased or amended out from under it. Continue
-from the first `pending` or `in-progress` task per the plan's order. A task
-left `in-progress` from an interrupted run should be treated as not yet
-reviewed — re-run step 5 onward for it rather than assuming partial credit.
+from the first task that isn't `done`, per the plan's order. A task left
+`built` was finished but not passed: run step 5 onward for it. A task left
+`in-progress` was interrupted while being built, so don't send it to review:
+go back to step 4 with a fresh `task-implementer`, telling it that
+uncommitted work for the task may already be there, to check and finish it
+rather than start over. Its round counter stays as it is.
 If the `Worktree` line records a path, check it still exists and is on
 the recorded branch (`git -C <path> branch --show-current`) before using
 it; if it's gone, stop and ask the user rather than recreating it on top

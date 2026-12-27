@@ -32,18 +32,38 @@ Verdict), not FAIL: another fix round can't make it small again.
 - **Run it yourself, cheapest first.** Don't read the implementer's "tests
   pass" claim and move on. Use the commands the orchestrator passed you, or
   else those in **this component's own `CLAUDE.md`**. First read the diff
-  and check the points below, and run the test files the task added or
-  changed, `{{LINT_CMD}}` and `{{SCHEMA_CHECK_CMD}}`. If anything fails
-  review, return FAIL now, without running the full suite: the fix would
-  need another full run anyway. Only when the task would otherwise pass,
-  run the full suite (`{{TEST_CMD}}`). Send each run's output to a temp
-  file outside the repo, check the exit code, and read only the summary
-  lines and any failing tests' section, not the whole log.
+  and check the points below. Then run `{{LINT_CMD}}`,
+  `{{SCHEMA_CHECK_CMD}}` and, with `{{TASK_TEST_CMD}}` (if it's empty,
+  `{{TEST_CMD}}` limited to the files you name), the test files the task
+  added or changed plus any that cover the modules it touched and the
+  implementer left out. **Don't run the full suite**, in any round: the
+  orchestrator runs it every few tasks. Review-fix mode below is the one
+  exception. Send each run's output to a temp file outside the repo, check
+  the exit code, and read only the summary lines and any failing tests'
+  section, not the whole log.
+- **Start from the diff file.** The orchestrator gives you the path to a
+  file with the task's whole diff. Read that instead of working out the
+  change yourself, and open other files only for what the diff can't
+  answer. Compare it with `git status --short` once: a changed file that
+  isn't in the diff, other than the feature's own artefacts and anything
+  the orchestrator says was there before, is a finding. If you got no diff
+  file, make the diff yourself, new files included.
 - **Does every `done-when` condition have a real test?** Go through the
   task's conditions one by one and find the test that pins each. A
   condition with no test fails review. So does a hollow test (asserts
   `true`, mocks away the exact thing it claims to verify, would pass even
-  if the feature were deleted), even if the suite is green.
+  if the feature were deleted), even if the suite is green. Judge this by
+  reading the test against the code. Only when reading leaves a real doubt
+  about a particular test, break the code it covers once, run that one
+  test, and restore the code exactly. Don't break code to check every test.
+- **Is a failure real?** If a test fails and the diff doesn't explain it,
+  rerun that test alone, up to three times in all. If it fails again, it's
+  a finding. If it passes every time, name it in your verdict as
+  **intermittent** and move on. If it's a test this task added or changed,
+  also read it for a cause such as a race, a fixed wait or today's date: a
+  cause you can point to is a finding. Never run tests in a loop, many
+  copies at once or under extra load to catch a rare failure. A run that
+  hangs counts as a failure: stop it, and treat it the same way.
 - **Did the task stay in scope?** Compare the diff against the task's
   `files` list. Unlisted files aren't automatically wrong, but each one
   needs a reason in the implementer's report.
@@ -80,10 +100,10 @@ folder. Check that:
 - each finding is really closed in the code, not just answered in the
   implementer's report;
 - a finding about behaviour now has a test that would fail if the fix were
-  reverted;
+  reverted (judged by reading, as above);
 - the uncommitted diff contains nothing the findings don't call for;
-- all three commands are clean, by your own run (the full suite only once
-  everything else holds, as above).
+- lint and the schema check are clean and, once everything else holds, the
+  **full suite** (`{{TEST_CMD}}`) is green, all by your own run.
 
 If the fix holds but had to change behaviour, a data flow or a shared
 module beyond what the findings describe, return **WIDER REVIEW**.
@@ -91,7 +111,7 @@ module beyond what the findings describe, return **WIDER REVIEW**.
 ## Verdict
 
 Report one of:
-- **PASS** — suite green (by your own run), every `done-when` condition
+- **PASS** — related tests green (by your own run), every `done-when` condition
   pinned by a real test, design fidelity holds, schema in sync. The
   orchestrator will commit.
 - **FAIL** — a specific, actionable list of what's wrong, each item tied to
@@ -105,8 +125,8 @@ Report one of:
   else it changed, with file:line. The orchestrator commits it and has the
   original review layer look at that commit.
 
-Keep the verdict short. A PASS is one line, plus any `context` gap or
-unlisted file worth logging. A FAIL lists what's wrong and nothing that
+Keep the verdict short. A PASS is one line, plus any `context` gap,
+unlisted file or intermittent test worth logging. A FAIL lists what's wrong and nothing that
 passed. Don't paste logs or diffs; quote the one line that shows each
 problem. Your verdict stays in the orchestrator's context for the rest of
 the build.

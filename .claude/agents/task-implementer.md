@@ -52,7 +52,9 @@ code.
    decision or a third task, stop and report it: that's
    `/fix` outgrowing its limits, not scope to absorb.
 2. For each condition:
-   1. Write its test **first**.
+   1. Write its test **first**. Use the cheapest kind that would fail if
+      the behaviour broke, as `CLAUDE.md` describes if it has a section on
+      that, and extend an existing test where one already passes that point.
    2. Run just that test and confirm it **fails for the right reason** —
       read the actual failure output. A test that fails because of a typo
       in the test itself, or passes immediately because it isn't
@@ -98,6 +100,13 @@ catch a rare failure. A run that hangs counts as a failure: stop it, and
 treat the test it hung on the same way.
 
 ## Fix mode
+
+If the verdict was **TESTS ONLY**, add the tests it lists and change
+nothing else. Nobody reviews them after you, so prove each one: break the
+code it pins, see it fail for that reason, restore the code exactly, and
+see it pass. Report the failure message of each. If a test shows that the
+code is wrong after all, fix it and say so plainly: it then goes back to
+review.
 
 If you're given findings from `task-reviewer` on this same task, treat
 those findings as the spec for this round: address exactly what was

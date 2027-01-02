@@ -23,6 +23,7 @@ empty Value means "not configured": stop and ask rather than guess.
 | `{{PKG_MANAGER}}` | Dependency/script runner | `npm`, `gradle`, `swift package` | |
 | `{{TEST_CMD}}` | Runs this component's full automated test suite | `npm test`, `./gradlew test`, `xcodebuild test` | |
 | `{{TASK_TEST_CMD}}` | Optional. The test command agents use while building and reviewing one task, with the related test files added to it. Use it to make those runs lighter: one browser, fewer workers, a quiet reporter. Empty means `{{TEST_CMD}}`, limited to those files | `pytest -q -n 4`, `npx vitest run --reporter=dot` | |
+| `{{CHECKPOINT_TEST_CMD}}` | Optional. The whole suite in a lighter form, for the full runs between tasks. The last full run before Review always uses `{{TEST_CMD}}`. Empty means `{{TEST_CMD}}` | `npx playwright test --project=chromium` | |
 | `{{LINT_CMD}}` | Static analysis / style check | `npm run lint`, `./gradlew ktlintCheck`, `swiftlint` | |
 | `{{SCHEMA_CHECK_CMD}}` | Verifies this component's data-layer contract is consistent; `true` (a no-op) if it has no schema of its own | `npm run schema:check`, `true` | |
 | `{{PRIMARY_DATASTORE}}` | What production data lives in (database/service components only) | Postgres | |

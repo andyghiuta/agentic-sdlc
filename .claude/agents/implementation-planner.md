@@ -105,7 +105,10 @@ Each task in `plan.md` needs:
 - **done-when** — a short list (one to about five) of observable
   conditions. Each one gets at least one test, written before the code
   that satisfies it. This list is what the implementer drives RED → GREEN
-  and what the reviewer checks against, condition by condition.
+  and what the reviewer checks against, condition by condition. Word each
+  one so that the cheapest kind of test can pin it (see `CLAUDE.md`, if it
+  says which kind to use for what): "the message for X says Y" needs no
+  browser, "I can go back to Today" does.
 - **scenarios** — the acceptance scenarios (or this component's slices of
   them) the task contributes to; this feeds the coverage map.
 - **context** — what the implementer and reviewer need to read for this

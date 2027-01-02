@@ -172,6 +172,9 @@ Add a **Progress** table to `fix.md`:
    implementer, its new report to the same reviewer, escalate to a fresh
    `opus` implementer at round 3, and at round 5 mark the task `BLOCKED`
    with the last findings and stop.
+   **TESTS ONLY** → as in `/implement` Phase 4 step 6: the implementer
+   adds the tests, and you commit without a second review if nothing but
+   tests changed.
    **ESCALATE** → step 2a, not a fix round.
 
 When every task is `done`, run the full `{{TEST_CMD}}` yourself, once per

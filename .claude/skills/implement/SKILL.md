@@ -67,7 +67,7 @@ dispatching anything for a task, look up that component's `location` in
 `CLAUDE.md`'s Components table, confirm it exists on disk, and pass the
 resolved path to the subagent so it reads/writes/runs commands there — not
 in `{{HUB_REPO}}`, which only holds the feature's artefacts. Also read that
-component's own `CLAUDE.md` for its `{{TEST_CMD}}`, `{{TASK_TEST_CMD}}`, `{{LINT_CMD}}`,
+component's own `CLAUDE.md` for its `{{TEST_CMD}}`, `{{TASK_TEST_CMD}}`, `{{CHECKPOINT_TEST_CMD}}`, `{{LINT_CMD}}`,
 `{{SCHEMA_CHECK_CMD}}`, `{{MAIN_BRANCH}}`, and `{{WORKTREE_SETUP_CMD}}` — these are per-component, not
 inherited from the hub.
 
@@ -227,8 +227,8 @@ For each task:
    implementer reported, then `git -C <path> diff HEAD -- <all the files it
    reported>` into a temp file outside the repo. Pass the path; don't read
    the diff yourself. Name anything else that was already uncommitted.
-   The reviewer checks everything itself and returns PASS or FAIL with
-   specifics. Don't ask it for repeat runs, or to break code to test the
+   The reviewer checks everything itself and returns PASS, TESTS ONLY or
+   FAIL with specifics. Don't ask it for repeat runs, or to break code to test the
    tests; its own instructions say when that's worth doing.
 6. **PASS** → commit (one commit per task, in the task's own component
    repo, message referencing the task id), record the commit SHA and
@@ -246,6 +246,14 @@ For each task:
    dispatch fresh ones with the task id, `context`, the findings and the
    round number; that works because `plan.md` and the code are on disk.
    This is the **per-task fix loop, capped at 5 rounds** (`CLAUDE.md`).
+   **TESTS ONLY** → the code is right and only tests are missing. Note the
+   checksum of the code without its tests (`git -C <path> diff HEAD --
+   <the task's files that aren't tests> | shasum`), and send the findings,
+   verbatim, to the same `task-implementer`. When it reports that each new
+   test passes, and failed while the code it pins was broken, compare the
+   checksum. The same → commit as for PASS, without a second review, and
+   don't count a round. Different → it's a FAIL round: send it to the same
+   `task-reviewer`.
    **Escalation, round 3** → a continued agent keeps its model, so for
    fix round 3 dispatch a fresh `task-implementer` with the model set to
    `opus`, passing the task id, `context`, the latest findings and the
@@ -262,20 +270,27 @@ For each task:
 ### Full runs
 
 Agents run only the tests related to their task. **You** run the
-component's full `{{TEST_CMD}}`, between tasks, when nothing is being
-built in that checkout:
-- after every fourth task committed since the last full run;
+component's full suite, between tasks, when nothing is being built in that
+checkout:
+- after every fourth task committed since the last full run, with
+  `{{CHECKPOINT_TEST_CMD}}`;
 - straight after a task that changed something every test relies on: a
-  migration, a dependency, or shared test setup or build config;
-- after the component's last task, before Review.
+  migration, a dependency, or shared test setup or build config, also with
+  `{{CHECKPOINT_TEST_CMD}}`;
+- after the component's last task, before Review, with `{{TEST_CMD}}`. It
+  takes the place of a run that would be due after that task anyway.
+
+If `{{CHECKPOINT_TEST_CMD}}` is empty, use `{{TEST_CMD}}` for all of them.
+Don't run the suite twice on the same code.
 
 A break outside a task's related tests therefore shows up a few tasks
 late. That's the trade for not running everything two or three times per
 task.
 
 Send the output to a temp file and read only the exit code, the summary
-and the names of the failing tests. Log it in `progress.md`: `full run
-after T8 @ <SHA>: green`. On resume, count from the last such line. A
+and the names of the failing tests. Log it in `progress.md` with the
+command's name and the summary line: `full run after T8 @ <SHA>
+(CHECKPOINT_TEST_CMD): green, 6683 passed, 91 skipped`. On resume, count from the last such line. A
 decision the user has logged there about what to run, or when, wins over
 this list.
 
@@ -283,7 +298,8 @@ this list.
 intermittent (below). For the rest, don't start another task: send the
 failing tests, and the tasks committed since the last green run, to a
 fresh `task-implementer` as findings. Then dispatch a fresh
-`task-reviewer` in review-fix mode, which runs the full suite again. On
+`task-reviewer` in review-fix mode, which runs the full suite again, with
+the command that failed. On
 PASS, commit the fix on its own. This loop is **capped at 5 rounds** per
 failed run, with the same round-3 escalation and the same hard stop as a
 task.
@@ -355,8 +371,10 @@ what was found and how it was closed.
 here.
 
 **Layer 2 — feature-wide, per component.** For each component touched,
-dispatch `feature-reviewer` scoped to it. These can run in parallel. Each
-re-runs that component's full suite itself, checks its slice of acceptance
+dispatch `feature-reviewer` scoped to it, with the `progress.md` line of
+the last full `{{TEST_CMD}}` run. These can run in parallel. Each confirms
+that run is of the code under review, or else runs the component's full
+suite itself, checks its slice of acceptance
 coverage, design/UX fidelity, and a senior-bar security pass, and returns
 its section of the report.
 

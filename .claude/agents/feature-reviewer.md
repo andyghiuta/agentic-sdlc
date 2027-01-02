@@ -66,8 +66,13 @@ of `review-report.md`. You don't write the file — the orchestrator is its
 only writer, so reviews of different components can run side by side
 without overwriting each other, and you stay read-only. The section:
 - **Component** — name, layer.
-- **Suite status** — full suite, lint, schema check, all re-run by you,
-  using this component's own `CLAUDE.md` commands. Send each run's
+- **Suite status** — lint and the schema check, re-run by you, and the full
+  suite. If the orchestrator gave you a green full `{{TEST_CMD}}` run, check
+  that it's of this code: `git status --short` shows no changed code, and
+  `git diff --stat <that SHA> HEAD` shows only documents. Then cite it with
+  its SHA and summary line, and don't run the suite again; still run the
+  tests you need for your own doubts. Otherwise run it yourself. Use this
+  component's own `CLAUDE.md` commands. Send each run's
   output to a temp file outside the repo and read only its summary and
   any failures; report the exit code and summary line, not the log.
 - **Blocking findings** — each with file:line, must be fixed before the

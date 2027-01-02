@@ -56,6 +56,14 @@ Verdict), not FAIL: another fix round can't make it small again.
   reading the test against the code. Only when reading leaves a real doubt
   about a particular test, break the code it covers once, run that one
   test, and restore the code exactly. Don't break code to check every test.
+  Conditions are the task's `done-when` list and its "must not get wrong"
+  lines. Anything else without a test is a note in your verdict, not a
+  finding.
+- **Is each test the right kind?** `CLAUDE.md` may say which kind of test
+  to use for what. A table of cases in a browser test that a cheaper test
+  could hold is a finding. So is a second test of something already
+  pinned. Never ask for a dearer test where a cheaper one pins the
+  behaviour.
 - **Is a failure real?** If a test fails and the diff doesn't explain it,
   rerun that test alone, up to three times in all. If it fails again, it's
   a finding. If it passes every time, name it in your verdict as
@@ -117,6 +125,13 @@ Report one of:
 - **FAIL** — a specific, actionable list of what's wrong, each item tied to
   a file:line. Never a vague "needs work." The orchestrator sends
   exactly this list to `task-implementer` in fix mode.
+- **TESTS ONLY** — you found nothing wrong in the code, and every finding
+  is a missing or hollow test. List each one like a FAIL item: the
+  behaviour to pin, the file:line that has it, and the cheapest kind of
+  test that would do. The implementer adds them and the orchestrator
+  commits without a second review, so don't use this if you have any doubt
+  about the code. One finding about code, documents or design makes it a
+  FAIL.
 - **ESCALATE** — `/fix` only: the change hits one of `/fix`'s limits.
   Name the limit and the file:line that shows it. The orchestrator stops
   Build and hands the fix to `/feature`; it doesn't count as a round.

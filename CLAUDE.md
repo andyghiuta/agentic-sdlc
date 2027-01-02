@@ -108,6 +108,7 @@ that row's `settings` column above).
 | `{{PKG_MANAGER}}` | Dependency/script runner | `npm`, `pnpm`, `poetry`, `go`, `gradle`, `swift package` | |
 | `{{TEST_CMD}}` | Runs the full automated test suite | `npm test`, `pytest`, `./gradlew test`, `xcodebuild test` | |
 | `{{TASK_TEST_CMD}}` | Optional. The test command agents use while building and reviewing one task, with the related test files added to it. Use it to make those runs lighter: one browser, fewer workers, a quiet reporter. Empty means `{{TEST_CMD}}`, limited to those files | `pytest -q -n 4`, `npx vitest run --reporter=dot` | |
+| `{{CHECKPOINT_TEST_CMD}}` | Optional. The whole suite in a lighter form, for the full runs between tasks. The last full run before Review always uses `{{TEST_CMD}}`. Empty means `{{TEST_CMD}}` | `npx playwright test --project=chromium` | |
 | `{{LINT_CMD}}` | Static analysis / style check | `npm run lint`, `ruff check .`, `./gradlew ktlintCheck`, `swiftlint` | |
 | `{{SCHEMA_CHECK_CMD}}` | Verifies the data-layer contract is consistent (migrations applied, types generated, test fixtures match real schema, etc.) — a no-op command for a component with no schema of its own (most clients) | `npm run schema:check` | |
 | `{{PRIMARY_DATASTORE}}` | What production data lives in (database/service components) | Postgres, DynamoDB, a third-party API | |
@@ -122,7 +123,7 @@ that row's `settings` column above).
 
 Fill in every Value before running `/feature` or `/fix` for the first
 time on a new project (or a new component). Rows marked optional
-(`{{TASK_TEST_CMD}}`, `{{WORKTREE_SETUP_CMD}}`) may stay empty; the row or
+(`{{TASK_TEST_CMD}}`, `{{CHECKPOINT_TEST_CMD}}`, `{{WORKTREE_SETUP_CMD}}`) may stay empty; the row or
 the skill that uses one says what happens when it is. For monorepo/multi-repo, each component's own
 copy of this table lives in a small file made from
 [templates/component-CLAUDE.md](templates/component-CLAUDE.md), not a copy

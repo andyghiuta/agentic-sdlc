@@ -107,6 +107,7 @@ that row's `settings` column above).
 | `{{STACK}}` | Primary language/framework | TypeScript + Next.js, Kotlin + Jetpack Compose, Swift + SwiftUI, Python + Django | |
 | `{{PKG_MANAGER}}` | Dependency/script runner | `npm`, `pnpm`, `poetry`, `go`, `gradle`, `swift package` | |
 | `{{TEST_CMD}}` | Runs the full automated test suite | `npm test`, `pytest`, `./gradlew test`, `xcodebuild test` | |
+| `{{TASK_TEST_CMD}}` | Optional. The test command agents use while building and reviewing one task, with the related test files added to it. Use it to make those runs lighter: one browser, fewer workers, a quiet reporter. Empty means `{{TEST_CMD}}`, limited to those files | `pytest -q -n 4`, `npx vitest run --reporter=dot` | |
 | `{{LINT_CMD}}` | Static analysis / style check | `npm run lint`, `ruff check .`, `./gradlew ktlintCheck`, `swiftlint` | |
 | `{{SCHEMA_CHECK_CMD}}` | Verifies the data-layer contract is consistent (migrations applied, types generated, test fixtures match real schema, etc.) — a no-op command for a component with no schema of its own (most clients) | `npm run schema:check` | |
 | `{{PRIMARY_DATASTORE}}` | What production data lives in (database/service components) | Postgres, DynamoDB, a third-party API | |
@@ -121,8 +122,8 @@ that row's `settings` column above).
 
 Fill in every Value before running `/feature` or `/fix` for the first
 time on a new project (or a new component). Rows marked optional
-(`{{WORKTREE_SETUP_CMD}}`) may stay empty; the skill that uses one says
-what happens when it is. For monorepo/multi-repo, each component's own
+(`{{TASK_TEST_CMD}}`, `{{WORKTREE_SETUP_CMD}}`) may stay empty; the row or
+the skill that uses one says what happens when it is. For monorepo/multi-repo, each component's own
 copy of this table lives in a small file made from
 [templates/component-CLAUDE.md](templates/component-CLAUDE.md), not a copy
 of this whole file.
@@ -349,6 +350,7 @@ component's status alongside whatever else is still proceeding.
 | validate-and-fix | ≤ 3 rounds | `/feature` (`validate-spec`), `/tech-design` (`validate-design`, including contract validation; only blocking gaps take another round) |
 | investigation | ≤ 2 rounds | `/fix` (`fix-investigator` can't reproduce the bug; the human adds detail once) |
 | per-task fix loop | ≤ 5 rounds | `/implement build` and `/fix`, one counter per task |
+| full-run fix loop | ≤ 5 rounds | `/implement build` and `/fix`, one counter per failed full run between tasks |
 | final review fix loop | ≤ 5 rounds | `/implement review`, one counter per component, plus one shared counter for the cross-component integration check |
 
 ## Branch protection

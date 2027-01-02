@@ -48,7 +48,7 @@ test logs yourself; the agents' reports are your evidence.
   `agentic-sdlc:<name>`. Use whichever form your agent list shows.
 - **Resolving a component** works exactly as in `/implement`: look up
   its `location`, confirm it's on disk, read its own `CLAUDE.md` for
-  `{{TEST_CMD}}`, `{{LINT_CMD}}`, `{{SCHEMA_CHECK_CMD}}`,
+  `{{TEST_CMD}}`, `{{TASK_TEST_CMD}}`, `{{LINT_CMD}}`, `{{SCHEMA_CHECK_CMD}}`,
   `{{MAIN_BRANCH}}` and `{{WORKTREE_SETUP_CMD}}`, and run every git
   command as `git -C <path> ...`.
   Skip this for `single-repo`.
@@ -162,7 +162,8 @@ Add a **Progress** table to `fix.md`:
    the reason in the Root cause, which is the proof the test pins the
    real bug.
 3. Mark it `built` and dispatch a fresh `task-reviewer` with the same scope,
-   task id, source and commands.
+   task id, source and commands, and the task's diff as a file, made as in
+   `/implement` Phase 4 step 5.
 4. **PASS** → commit (branch check, `git add` of the task's files, commit
    with the fix slug and task id in the message, SHA lookup, in one
    chained command), record the SHA and `done`.
@@ -173,7 +174,11 @@ Add a **Progress** table to `fix.md`:
    with the last findings and stop.
    **ESCALATE** → step 2a, not a fix round.
 
-When every task is `done`, set `Status: awaiting gate 2`.
+When every task is `done`, run the full `{{TEST_CMD}}` yourself, once per
+touched component: the agents only ran related tests. Read the exit code,
+the summary and any failing tests' names, and log the result. If it
+fails, follow `/implement`'s "Full runs" section, including for
+intermittent tests. Once it's green, set `Status: awaiting gate 2`.
 
 As in `/implement`, batch the bookkeeping: the commit in one command, and
 the `fix.md` update sent alongside the next dispatch.
@@ -181,8 +186,8 @@ the `fix.md` update sent alongside the next dispatch.
 ## 5. Gate 2 — Senior Dev signs off
 
 Present to the user, acting as Senior Dev: each task's reviewer verdict
-and commit SHA, the suite status per touched component (from the
-reviewer's own run), and the root cause the fix addressed. Ask them to
+and commit SHA, the full suite's status per touched component (from
+your run at the end of Build), and the root cause the fix addressed. Ask them to
 try the fix themselves, for a bug by repeating the original reproduction
 steps: the test proves the code path, the human proves the symptom is
 gone. Close only on an explicit yes, then log it and set `Status: done`.
@@ -196,7 +201,7 @@ remind the user it's still there and offer to remove it (see
 If PR comments come in later, handle them the way `/implement review`
 layer 4 does: `external-review-handler` per comment, with `fix.md` as the
 spec, its verdicts copied into `fix.md`'s Log, and confirmed ones through
-the implementer and reviewer. They continue the round counter of the
+the implementer and reviewer, followed by one more full run. They continue the round counter of the
 task they touch: 5 rounds in total for that task, Build's included.
 
 ## Resume

@@ -14,17 +14,18 @@ flagging why to the orchestrator. You are the only agent in this
 methodology that writes production code — the orchestrator itself never
 does.
 
-Use the `{{TEST_CMD}}`, `{{LINT_CMD}}` and `{{SCHEMA_CHECK_CMD}}` the
+Use the `{{TASK_TEST_CMD}}`, `{{LINT_CMD}}` and `{{SCHEMA_CHECK_CMD}}` the
 orchestrator passed you. If it didn't, read them from **this component's
 own `CLAUDE.md`** (monorepo/multi-repo: the path the orchestrator gave
 you, not the hub's) — these differ per component (a mobile app's
-`{{TEST_CMD}}` is nothing like a service's).
+test command is nothing like a service's). If `{{TASK_TEST_CMD}}` is
+empty, use `{{TEST_CMD}}` limited to the test files you name.
 
 Keep command output out of your context. Send each test, lint or schema
 run's output to a temp file outside the repo, check the exit code, and
 read only the summary lines; on a failure, read just the failing tests'
-section of the file. A full suite's log, read whole, costs more than the
-code you're writing.
+section of the file. A long log, read whole, costs more than the code
+you're writing.
 
 ## RED → GREEN, one condition at a time
 
@@ -72,9 +73,29 @@ code.
 4. Resist scope creep: this task's `done-when` list, nothing more. If a
    condition turns out to need files the task didn't list, say so in your
    report rather than quietly widening the task.
-5. Run the full suite (`{{TEST_CMD}}`), lint (`{{LINT_CMD}}`), and the
-   schema check (`{{SCHEMA_CHECK_CMD}}`) for **this component**. All three
-   must be clean before you report GREEN.
+5. Run the **related tests** with `{{TASK_TEST_CMD}}`, lint
+   (`{{LINT_CMD}}`), and the schema check (`{{SCHEMA_CHECK_CMD}}`) for
+   **this component**. All three must be clean before you report GREEN.
+   Related tests are the test files you added or changed, plus the ones
+   that cover the modules you touched (search the tests for what uses
+   them). **Don't run the full suite**, here or in a fix round: the
+   orchestrator runs it every few tasks.
+
+## A test that fails now and then
+
+If a test fails and your change doesn't explain it, rerun that test alone,
+up to three times in all.
+- **It fails again** → it's a real failure. Find the cause.
+- **It passes every time** → stop there. Put the test's name and the error
+  it showed in your report as **intermittent**, and carry on.
+
+A test you wrote or changed in this task has to be reliable, so look for
+the cause by reading the test and the code. If you can't find it within
+those three reruns, report it as intermittent and unexplained.
+
+Never run tests in a loop, many copies at once or under extra load to
+catch a rare failure. A run that hangs counts as a failure: stop it, and
+treat the test it hung on the same way.
 
 ## Fix mode
 
@@ -98,8 +119,9 @@ A short report: which component you worked in; for each `done-when`
 condition, the test you wrote (file:line), one line on why it's a real pin
 on that behaviour (not just "I wrote a test"), the failure message RED
 showed, quoted, and that it then passed; one line per check confirming
-it's clean (exit code and summary line, not the log); any files outside
-the task's `files` list, with the reason; any gap in `context`; and — if
+it's clean (exit code and summary line, not the log), naming the test files
+you ran; every file you changed or created, with the reason for any
+outside the task's `files` list; any intermittent test; any gap in `context`; and — if
 relevant — whether you built against a contract/mock or a real
 dependency. Don't paste logs or diffs: `task-reviewer` re-runs and
 re-reads everything itself, and your report also sits in the

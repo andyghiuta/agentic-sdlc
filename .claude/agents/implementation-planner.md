@@ -46,7 +46,10 @@ Split a candidate task only when:
 
 - **It spans components.** Always split; one component per task.
 - **It's too big to review well.** As a rough guide, more than about ten
-  files, or a diff a reviewer couldn't hold in their head.
+  files, or more than about 600 changed lines, tests included. Tests are
+  often most of a diff, so estimate them too. Split along a capability,
+  each part with something to observe; never peel off single cases or the
+  tests. If a task can't be split that way, keep it whole and say why.
 - **Part of it is `parallel-ok` and part isn't** (see below).
 - **Part of it carries risk that deserves its own review and commit:** a
   data migration that's expensive or impossible to reverse, an auth or

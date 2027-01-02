@@ -67,7 +67,7 @@ dispatching anything for a task, look up that component's `location` in
 `CLAUDE.md`'s Components table, confirm it exists on disk, and pass the
 resolved path to the subagent so it reads/writes/runs commands there — not
 in `{{HUB_REPO}}`, which only holds the feature's artefacts. Also read that
-component's own `CLAUDE.md` for its `{{TEST_CMD}}`, `{{LINT_CMD}}`,
+component's own `CLAUDE.md` for its `{{TEST_CMD}}`, `{{TASK_TEST_CMD}}`, `{{LINT_CMD}}`,
 `{{SCHEMA_CHECK_CMD}}`, `{{MAIN_BRANCH}}`, and `{{WORKTREE_SETUP_CMD}}` — these are per-component, not
 inherited from the hub.
 
@@ -110,7 +110,8 @@ instead of finding a way around the refusal.
      touched files (see `implementation-planner`). If most tasks touch one
      or two files, a task has no observable behaviour of its own, or
      several tasks in a component edit the same file without a stated
-     reason, the plan is too granular.
+     reason, the plan is too granular. If a task looks well over about 600
+     changed lines, tests included, and gives no reason, it's too big.
    - **Context**: every task has a `context` entry, and the headings it
      cites exist in the design files. Build agents read only what
      `context` cites, so a missing or wrong citation means an implementer
@@ -204,15 +205,15 @@ For each task:
 3. Mark the task `in-progress` in `progress.md`.
 4. Dispatch a fresh `task-implementer`, scoped to the resolved component
    path, with the task id, its `context` entry from `plan.md`, and the
-   component's resolved `{{TEST_CMD}}`, `{{LINT_CMD}}` and
+   component's resolved `{{TASK_TEST_CMD}}`, `{{LINT_CMD}}` and
    `{{SCHEMA_CHECK_CMD}}`. It reads only what `context` cites, not the
    whole feature folder. Start a
    fresh implementer and reviewer for every task; never carry one over
    from the previous task, since its context belongs to that task. For
    each `done-when` condition in turn it writes the failing test, confirms
    RED for the right reason, and writes minimal code to GREEN; then it runs
-   the full suite plus lint plus schema-check — all using that component's
-   own commands. If the task is `parallel-ok` (planned
+   the related tests plus lint plus schema-check — all using that
+   component's own commands, and never the full suite (see "Full runs"). If the task is `parallel-ok` (planned
    against a contract rather than a live dependency), remind it to
    implement against `design/contracts/<contract-name>.md` and, if the
    plan calls for one, to leave the trailing integration task that swaps a
@@ -221,8 +222,14 @@ For each task:
 5. Mark the task `built` in `progress.md` (in the same message as the
    dispatch) and dispatch a fresh `task-reviewer` (independent context, same
    component scope, same task id, `context` and commands) against the result.
-   It checks everything itself and returns PASS or FAIL with specifics; it
-   runs the full suite only when the task would otherwise pass.
+   Give it the task's diff as a file, so it doesn't have to work out the
+   change: in one command, `git -C <path> add -N` the new files the
+   implementer reported, then `git -C <path> diff HEAD -- <all the files it
+   reported>` into a temp file outside the repo. Pass the path; don't read
+   the diff yourself. Name anything else that was already uncommitted.
+   The reviewer checks everything itself and returns PASS or FAIL with
+   specifics. Don't ask it for repeat runs, or to break code to test the
+   tests; its own instructions say when that's worth doing.
 6. **PASS** → commit (one commit per task, in the task's own component
    repo, message referencing the task id), record the commit SHA and
    `status: done` in `progress.md`, move to the next task.
@@ -232,8 +239,8 @@ For each task:
    findings, verbatim, to the **same** `task-implementer` as a follow-up
    message (SendMessage, or however your tools continue a running agent).
    It still has the task and design in context, so it doesn't re-read
-   them. Then send its new report to the **same** `task-reviewer` the same
-   way, and go back to the PASS/FAIL decision. Continuing the reviewer
+   them. Then send its new report and a fresh diff file to the **same**
+   `task-reviewer` the same way, and go back to the PASS/FAIL decision. Continuing the reviewer
    doesn't weaken its independence, which comes from being separate from
    the implementer. If your tools can't continue a running agent,
    dispatch fresh ones with the task id, `context`, the findings and the
@@ -251,6 +258,40 @@ For each task:
    continue — report both states clearly (what's blocked, what's still
    proceeding) rather than treating the whole feature as uniformly stuck
    when only one branch of the dependency graph actually is.
+
+### Full runs
+
+Agents run only the tests related to their task. **You** run the
+component's full `{{TEST_CMD}}`, between tasks, when nothing is being
+built in that checkout:
+- after every fourth task committed since the last full run;
+- straight after a task that changed something every test relies on: a
+  migration, a dependency, or shared test setup or build config;
+- after the component's last task, before Review.
+
+A break outside a task's related tests therefore shows up a few tasks
+late. That's the trade for not running everything two or three times per
+task.
+
+Send the output to a temp file and read only the exit code, the summary
+and the names of the failing tests. Log it in `progress.md`: `full run
+after T8 @ <SHA>: green`. On resume, count from the last such line. A
+decision the user has logged there about what to run, or when, wins over
+this list.
+
+**If it fails**, rerun just the failing tests once. Those that pass are
+intermittent (below). For the rest, don't start another task: send the
+failing tests, and the tasks committed since the last green run, to a
+fresh `task-implementer` as findings. Then dispatch a fresh
+`task-reviewer` in review-fix mode, which runs the full suite again. On
+PASS, commit the fix on its own. This loop is **capped at 5 rounds** per
+failed run, with the same round-3 escalation and the same hard stop as a
+task.
+
+**Intermittent tests.** When an agent or a full run reports one, log its
+name and error in `progress.md` and carry on. Don't ask an agent to chase
+it inside a task. If the same test turns up a second time, tell the user
+and offer to look into it separately.
 
 ### Fewer turns per task
 
@@ -353,7 +394,9 @@ then handle its blocking findings together, one round at a time:
    counted on that component's review counter.
 2. Dispatch a **fresh** `task-reviewer` in review-fix mode, with the
    findings verbatim, the implementer's report and the component's
-   commands. It checks that each finding is closed and re-runs the suite.
+   commands, `{{TEST_CMD}}` included, plus the diff file as in Build. It
+   checks that each finding is closed and runs the full suite once
+   everything else holds.
    Don't continue the reviewer that raised the finding: it holds the
    whole feature in context, its prompt cache has usually expired by the
    time the fix is ready, and confirming a fix doesn't need any of that.
